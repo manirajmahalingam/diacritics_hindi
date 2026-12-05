@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3b3fa8">
+<title>Hindi matra flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6fb; --card:#ffffff; --ink:#1d1d2b; --ink2:#5b5b72; --line:#dcdcea;
+  --accent:#3b3fa8; --accent-bg:#e8e9fa;
+  --short:#0f6e56; --short-bg:#dff3ec;
+  --long:#8a4b08; --long-bg:#fcebd3;
+  --other:#5b5b72; --other-bg:#ececf4;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14141f; --card:#1f1f2e; --ink:#f0f0fa; --ink2:#a8a8c0; --line:#34344a;
+    --accent:#9ea2ff; --accent-bg:#2b2c55;
+    --short:#7ee0c0; --short-bg:#12372d;
+    --long:#f6c37a; --long-bg:#43290a;
+    --other:#a8a8c0; --other-bg:#2a2a3d;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex; justify-content:center;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+}
+main{width:100%; max-width:460px}
+h1{font-size:20px; font-weight:500; margin:4px 0 14px}
+.bar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px}
+.count{font-size:14px; color:var(--ink2)}
+.tag{font-size:14px; font-weight:500; padding:5px 14px; border-radius:8px}
+.tag.short{background:var(--short-bg); color:var(--short)}
+.tag.long{background:var(--long-bg); color:var(--long)}
+.tag.other{background:var(--other-bg); color:var(--other)}
+.lhead{font-size:14px; color:var(--ink2); margin-bottom:6px}
+.letters{display:flex; gap:8px; align-items:center; margin-bottom:12px; overflow-x:auto; padding-bottom:8px; scrollbar-width:thin}
+.chip{
+  font:inherit; font-size:22px; min-width:48px; height:44px; padding:0 10px; flex-shrink:0;
+  border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--accent-bg); border-color:var(--accent); color:var(--accent)}
+.card{
+  width:100%; min-height:420px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; cursor:pointer; font:inherit; color:inherit; touch-action:pan-y;
+}
+.matra{font-size:clamp(96px,32vw,140px); line-height:1.5; color:var(--accent); font-weight:500}
+.vrow{display:flex; align-items:baseline; gap:12px; margin-top:2px}
+.vrow small{font-size:14px; color:var(--ink2)}
+.vowel{font-size:46px; font-weight:500}
+.sound{font-size:42px; font-weight:700; letter-spacing:5px; color:var(--accent); margin-top:2px}
+.pos{font-size:14px; color:var(--ink2); margin-top:10px}
+.hint{font-size:13px; color:var(--ink2); margin-top:16px}
+.back{display:none; flex-direction:column; align-items:center; gap:10px}
+.card.flipped .front{display:none}
+.card.flipped .back{display:flex}
+.name{font-size:30px; font-weight:500}
+.example{font-size:64px; line-height:1.4}
+.exsound{font-size:26px; font-weight:700; letter-spacing:4px; color:var(--accent)}
+.eq{font-size:20px; color:var(--ink2)}
+.note{font-size:16px; color:var(--ink2)}
+.words{font-size:20px; margin-top:6px}
+.controls{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:12px}
+.btn{
+  font:inherit; font-size:16px; height:48px; border-radius:10px; cursor:pointer;
+  border:1px solid var(--line); background:var(--card); color:var(--ink);
+}
+.btn.main{background:var(--accent); color:var(--card); border-color:var(--accent)}
+.btn.wide{grid-column:1/-1}
+.btn:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.foot{font-size:13px; color:var(--ink2); text-align:center; margin-top:14px}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hindi matras (मात्राएँ)</h1>
+  <div class="bar">
+    <span class="count" id="count"></span>
+    <span class="tag" id="tag"></span>
+  </div>
+  <div class="lhead">Show on a letter (swipe the row to see all)</div>
+  <div class="letters" role="group" aria-label="Show matra on a letter"></div>
+  <button class="card" id="card" aria-live="polite" aria-label="Flashcard, tap to flip">
+    <div class="front">
+      <div class="matra" id="glyph"></div>
+      <div class="vrow"><small id="lab"></small><span class="vowel" id="vowel"></span></div>
+      <div class="sound" id="sound"></div>
+      <div class="pos" id="pos"></div>
+      <div class="hint">Tap the card to see examples</div>
+    </div>
+    <div class="back">
+      <div class="name" id="name"></div>
+      <div class="example" id="example"></div>
+      <div class="exsound" id="exsound"></div>
+      <div class="eq" id="eq"></div>
+      <div class="note" id="note"></div>
+      <div class="words" id="words"></div>
+    </div>
+  </button>
+  <div class="controls">
+    <button class="btn" id="prev">Previous</button>
+    <button class="btn main" id="flip">Flip</button>
+    <button class="btn" id="next">Next</button>
+    <button class="btn wide" id="shuffle">Shuffle cards</button>
+  </div>
+  <p class="foot">Short = ह्रस्व. Long = दीर्घ. Keyboard: arrows to move, space to flip.</p>
+</main>
+<script>
+var DATA=[
+ {m:"ा",v:"आ",s:"AA",n:"आ की मात्रा",t:"दीर्घ (long)",k:"long",pos:"after the letter",w:"काम, राजा"},
+ {m:"ि",v:"इ",s:"I",n:"इ की मात्रा",t:"ह्रस्व (short)",k:"short",pos:"before the letter",w:"किताब, दिन"},
+ {m:"ी",v:"ई",s:"EE",n:"ई की मात्रा",t:"दीर्घ (long)",k:"long",pos:"after the letter",w:"कीमत, नदी"},
+ {m:"ु",v:"उ",s:"U",n:"उ की मात्रा",t:"ह्रस्व (short)",k:"short",pos:"below the letter",w:"कुत्ता, गुड़"},
+ {m:"ू",v:"ऊ",s:"OO",n:"ऊ की मात्रा",t:"दीर्घ (long)",k:"long",pos:"below the letter",w:"फूल, सूरज"},
+ {m:"ृ",v:"ऋ",s:"RI",n:"ऋ की मात्रा",t:"ह्रस्व (short)",k:"short",pos:"below the letter",w:"कृष्ण, ऋषि"},
+ {m:"े",v:"ए",s:"E",n:"ए की मात्रा",t:"दीर्घ (long)",k:"long",pos:"above the letter",w:"केला, मेला"},
+ {m:"ै",v:"ऐ",s:"AI",n:"ऐ की मात्रा",t:"दीर्घ (long)",k:"long",pos:"above the letter, two lines",w:"पैसा, बैल"},
+ {m:"ो",v:"ओ",s:"O",n:"ओ की मात्रा",t:"दीर्घ (long)",k:"long",pos:"after the letter, line above",w:"मोर, चोर"},
+ {m:"ौ",v:"औ",s:"AU",n:"औ की मात्रा",t:"दीर्घ (long)",k:"long",pos:"after the letter, two lines above",w:"कौआ, चौक"},
+ {m:"ं",v:"अं",s:"AN",n:"अनुस्वार",t:"नासिक्य (nasal sign)",k:"other",pos:"dot above the letter",w:"हंस, गंगा"},
+ {m:"ः",v:"अः",s:"AH",n:"विसर्ग",t:"ह जैसी ध्वनि (soft h)",k:"other",pos:"after the letter, two dots",w:"दुःख, प्रातः"}
+];
+var LETTERS=[{c:"\u25CC",l:""},{c:"क",l:"K"},{c:"ख",l:"KH"},{c:"ग",l:"G"},{c:"घ",l:"GH"},{c:"ङ",l:"NG"},{c:"च",l:"CH"},{c:"छ",l:"CHH"},{c:"ज",l:"J"},{c:"झ",l:"JH"},{c:"ञ",l:"NY"},{c:"ट",l:"TT"},{c:"ठ",l:"TTH"},{c:"ड",l:"DD"},{c:"ढ",l:"DDH"},{c:"ण",l:"NN"},{c:"त",l:"T"},{c:"थ",l:"TH"},{c:"द",l:"D"},{c:"ध",l:"DH"},{c:"न",l:"N"},{c:"प",l:"P"},{c:"फ",l:"PH"},{c:"ब",l:"B"},{c:"भ",l:"BH"},{c:"म",l:"M"},{c:"य",l:"Y"},{c:"र",l:"R"},{c:"ल",l:"L"},{c:"व",l:"V"},{c:"श",l:"SH"},{c:"ष",l:"SHH"},{c:"स",l:"S"},{c:"ह",l:"H"},{c:"क्ष",l:"KSH"},{c:"त्र",l:"TR"},{c:"ज्ञ",l:"GY"}];
+var order=DATA.map(function(_,i){return i});
+var idx=0, flipped=false, letter=0;
+var $=function(id){return document.getElementById(id)};
+
+var lettersBox=document.querySelector(".letters");
+LETTERS.forEach(function(L,i){
+  var b=document.createElement("button");
+  b.className="chip"; b.type="button"; b.textContent=L.c;
+  b.setAttribute("aria-pressed", i===letter);
+  b.setAttribute("aria-label", i===0?"Dotted circle":"Letter "+L.c);
+  b.onclick=function(){
+    letter=i; flipped=false;
+    Array.prototype.forEach.call(lettersBox.querySelectorAll(".chip"),function(x,j){x.setAttribute("aria-pressed", j===i)});
+    render();
+  };
+  lettersBox.appendChild(b);
+});
+
+function render(){
+  var d=DATA[order[idx]], L=LETTERS[letter];
+  var base=letter===0?"க":L.c, baseLat=letter===0?"K":L.l;
+  $("count").textContent=(idx+1)+" / "+DATA.length;
+  var tag=$("tag"); tag.textContent=d.t; tag.className="tag "+d.k;
+  if(d.inh){
+    $("glyph").textContent=base;
+    $("sound").textContent=baseLat+d.s;
+  }else{
+    $("glyph").textContent=L.c+d.m;
+    $("sound").textContent=(L.l+d.s)||"no vowel";
+  }
+  $("lab").textContent=d.pulli?"Removes the vowel:":"Same as vowel";
+  $("vowel").textContent=d.v;
+  $("pos").textContent=(d.inh?"":"Position: ")+d.pos;
+  $("name").textContent=d.n;
+  $("example").textContent=base+d.m;
+  $("exsound").textContent=d.pulli?baseLat:baseLat+d.s;
+  if(d.inh) $("eq").textContent=base+" = "+base+"\u0BCD + அ";
+  else if(d.pulli) $("eq").textContent=base+" + \u25CC"+d.m+" = "+base+d.m;
+  else $("eq").textContent=base+" + \u25CC"+d.m+" = "+base+d.m;
+  $("note").textContent=d.note||"";
+  $("words").textContent="Words: "+d.w;
+  $("card").classList.toggle("flipped",flipped);
+}
+function flip(){flipped=!flipped; render();}
+function next(){idx=(idx+1)%DATA.length; flipped=false; render();}
+function prev(){idx=(idx-1+DATA.length)%DATA.length; flipped=false; render();}
+function shuffle(){
+  for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=order[i]; order[i]=order[j]; order[j]=t;}
+  idx=0; flipped=false; render();
+}
+$("card").onclick=flip;
+$("flip").onclick=flip;
+$("next").onclick=next;
+$("prev").onclick=prev;
+$("shuffle").onclick=shuffle;
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight")next();
+  else if(e.key==="ArrowLeft")prev();
+  else if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();flip();}
+});
+var sx=null;
+$("card").addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});
+$("card").addEventListener("touchend",function(e){
+  if(sx===null)return;
+  var dx=e.changedTouches[0].clientX-sx; sx=null;
+  if(Math.abs(dx)>50){ if(dx<0)next(); else prev(); }
+});
+render();
+</script>
+</body>
+</html>
